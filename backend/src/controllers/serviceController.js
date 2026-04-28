@@ -24,3 +24,11 @@ export const createService = async (req, res) => {
   const service = await Service.create(payload);
   res.status(201).json({ service });
 };
+
+export const getServiceById = async (req, res) => {
+  const service = await Service.findById(req.params.id);
+  if (!service) {
+    return res.status(404).json({ message: 'Service not found' });
+  }
+  res.json({ service });
+};

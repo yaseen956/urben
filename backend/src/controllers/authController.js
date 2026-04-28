@@ -6,7 +6,8 @@ const userPayload = (user) => ({
   name: user.name,
   email: user.email,
   phone: user.phone,
-  role: user.role
+  role: user.role,
+  addresses: user.addresses || []
 });
 
 export const register = async (req, res) => {
@@ -35,4 +36,23 @@ export const login = async (req, res) => {
 
 export const me = async (req, res) => {
   res.json({ user: userPayload(req.user) });
+};
+
+export const updateProfile = async (req, res) => {
+  const { name, phone, addresses } = req.body;
+  const user = await User.findById(req.user._id);
+
+  if (!user) {
+    return res.status(404).json({ message: 'User not found' });
+  }
+
+  user.name = name || user.name;
+  user.phone = phone || user.phone;
+  if (addresses) {
+    user.addresses = addresses;
+  }
+
+  await user.save();
+
+  res.json({ user: userPayload(user) });
 };

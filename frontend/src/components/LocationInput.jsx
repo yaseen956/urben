@@ -11,52 +11,86 @@ export default function LocationInput({ value, onChange, label = 'Address', requ
 
   const setValue = (patch) => onChange({ ...value, ...patch });
 
+  // const reverseGeocode = async (lat, lng) => {
+  //   try {
+  //     const key = 'qvteebomdluwbmaeisxedelfdwzcvhrvvkmw';
+  //     if (!key || !String(key).trim()) {
+  //       console.error('API KEY MISSING');
+  //       return fallbackAddress;
+  //     }
+
+  //     console.log('LAT LNG:', lat, lng);
+  //     const url = `https://apis.mappls.com/advancedmaps/v1/${String(key).trim()}/rev_geocode?lat=${lat}&lng=${lng}&region=IND`;
+  //     console.log('Mappls URL:', url);
+
+  //     const res = await fetch(url);
+  //     if (!res.ok) {
+  //       console.error('Reverse Geocode HTTP Error:', res.status, res.statusText);
+  //       return fallbackAddress;
+  //     }
+  //     const data = await res.json();
+
+  //     console.log('MAPPLS RESPONSE:', data);
+
+  //     if (!data || !data.results || data.results.length === 0) {
+  //       console.error('No results from Mappls API');
+  //       return fallbackAddress;
+  //     }
+
+  //     const place = data.results[0];
+  //     const address = [
+  //       place.houseNumber,
+  //       place.street,
+  //       place.locality,
+  //       place.city,
+  //       place.state,
+  //       place.pincode,
+  //       place.country
+  //     ]
+  //       .filter(Boolean)
+  //       .join(', ');
+
+  //     return address || fallbackAddress;
+  //   } catch (err) {
+  //     console.error('Reverse Geocode Error:', err);
+  //     return fallbackAddress;
+  //   }
+  // };
+
   const reverseGeocode = async (lat, lng) => {
     try {
-      const key = import.meta.env.VITE_MAPPLS_API_KEY;
-      if (!key || !String(key).trim()) {
-        console.error('API KEY MISSING');
-        return fallbackAddress;
-      }
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+      );
 
-      console.log('LAT LNG:', lat, lng);
-      const url = `https://apis.mappls.com/advancedmaps/v1/${String(key).trim()}/rev_geocode?lat=${lat}&lng=${lng}&region=IND`;
-      console.log('Mappls URL:', url);
+      if (!res.ok) return fallbackAddress;
 
-      const res = await fetch(url);
-      if (!res.ok) {
-        console.error('Reverse Geocode HTTP Error:', res.status, res.statusText);
-        return fallbackAddress;
-      }
       const data = await res.json();
 
-      console.log('MAPPLS RESPONSE:', data);
+      console.log("OSM FULL DATA:", data);
 
-      if (!data || !data.results || data.results.length === 0) {
-        console.error('No results from Mappls API');
-        return fallbackAddress;
-      }
+      const addr = data.address || {};
 
-      const place = data.results[0];
       const address = [
-        place.houseNumber,
-        place.street,
-        place.locality,
-        place.city,
-        place.state,
-        place.pincode,
-        place.country
+        addr.house_number,
+        addr.road,
+        addr.neighbourhood || addr.suburb,
+        addr.city || addr.town || addr.village,
+        addr.state,
+        addr.postcode,
+        addr.country
       ]
         .filter(Boolean)
         .join(', ');
 
-      return address || fallbackAddress;
+      return address || data.display_name || fallbackAddress;
+
     } catch (err) {
-      console.error('Reverse Geocode Error:', err);
+      console.error("Reverse Geocode Error:", err);
       return fallbackAddress;
     }
   };
-
+  
   const detectCurrentLocation = () => {
     setError('');
     if (!navigator.geolocation) {

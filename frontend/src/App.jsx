@@ -10,6 +10,8 @@ import BookingHistory from './pages/BookingHistory.jsx';
 import TrackingPage from './pages/TrackingPage.jsx';
 import TechnicianDashboard from './dashboard/TechnicianDashboard.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
+import UserProfile from './pages/UserProfile.jsx';
+import ServiceDetails from './pages/ServiceDetails.jsx';
 
 export default function App() {
   return (
@@ -19,6 +21,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/services" element={<Services />} />
+          <Route path="/services/:id" element={<ServiceDetails />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route
@@ -34,6 +37,14 @@ export default function App() {
             element={
               <ProtectedRoute type="user">
                 <TrackingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute type="user">
+                <UserProfile />
               </ProtectedRoute>
             }
           />

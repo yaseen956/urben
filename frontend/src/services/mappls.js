@@ -5,7 +5,7 @@ const mapplsPluginObject = new mappls_plugin();
 
 let scriptPromise = null;
 
-export const getMapplsApiKey = () => import.meta.env.VITE_MAPPLS_API_KEY;
+export const getMapplsApiKey = () => 'qvteebomdluwbmaeisxedelfdwzcvhrvvkmw';
 export const getMapplsScriptUrl = () => {
   const key = getMapplsApiKey();
   if (!key || !String(key).trim()) return '';
@@ -68,11 +68,8 @@ export const initializeMappls = async () => {
 
   await loadMapplsScript();
 
-  if (!window.mappls) {
-    console.error('Mappls not loaded');
-    return null;
-  }
-
+  // mapplsClassObject and mapplsPluginObject are created from the npm package at import time.
+  // window.mappls is NOT set by the npm package — do NOT check it.
   return {
     mapplsClassObject,
     mapplsPluginObject,

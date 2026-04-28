@@ -66,25 +66,56 @@ export default function AdminDashboard() {
             ))}
           </div>
         </div>
+      </div>
 
-        <div className="panel p-5">
-          <h2 className="text-xl font-black text-ink">Recent bookings</h2>
-          <div className="mt-4 grid gap-3">
-            {bookings.slice(0, 8).map((booking) => (
-              <div className="rounded-lg border border-zinc-200 p-4" key={booking._id}>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-bold text-ink">{booking.service?.title}</p>
-                    <p className="text-sm text-zinc-600">{booking.user?.name}</p>
-                    <p className="text-xs text-zinc-500">{booking.technician?.name || 'Unassigned'}</p>
-                  </div>
-                  <span className="rounded-md bg-cloud px-3 py-1 text-xs font-bold text-zinc-700">{booking.status}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+      <div className="panel mt-8 overflow-hidden">
+        <div className="border-b border-zinc-200 p-5 flex items-center justify-between">
+          <h2 className="text-xl font-black text-ink">All Bookings</h2>
+          <span className="rounded-md bg-cloud px-3 py-1 text-sm font-bold text-zinc-600">{bookings.length} total</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[900px] text-left text-sm">
+            <thead className="bg-cloud text-zinc-500">
+              <tr>
+                <th className="px-5 py-3">Service</th>
+                <th className="px-5 py-3">Customer</th>
+                <th className="px-5 py-3">Technician</th>
+                <th className="px-5 py-3">Date</th>
+                <th className="px-5 py-3">Price</th>
+                <th className="px-5 py-3">Payment</th>
+                <th className="px-5 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bookings.map((booking) => (
+                <tr className="border-t border-zinc-100" key={booking._id}>
+                  <td className="px-5 py-3 font-semibold text-ink">{booking.service?.title || '—'}</td>
+                  <td className="px-5 py-3 text-zinc-600">{booking.user?.name || '—'}</td>
+                  <td className="px-5 py-3 text-zinc-600">{booking.technician?.name || 'Unassigned'}</td>
+                  <td className="px-5 py-3 text-zinc-600">
+                    {booking.scheduledDate ? new Date(booking.scheduledDate).toLocaleDateString() : '—'}
+                  </td>
+                  <td className="px-5 py-3 font-semibold text-ink">Rs. {booking.price}</td>
+                  <td className="px-5 py-3">
+                    <span className={`rounded-md px-2 py-1 text-xs font-bold ${booking.paymentStatus === 'paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                      {booking.paymentStatus || 'pending'}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3">
+                    <span className="rounded-md bg-cloud px-2 py-1 text-xs font-bold text-zinc-700">{booking.status}</span>
+                  </td>
+                </tr>
+              ))}
+              {bookings.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-5 py-8 text-center text-zinc-500">No bookings yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
+
 
       <div className="panel mt-8 overflow-hidden">
         <div className="border-b border-zinc-200 p-5">

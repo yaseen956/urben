@@ -113,7 +113,7 @@ export const addReview = async (req, res) => {
   const { rating, comment } = req.body;
   const booking = await Booking.findOne({ _id: req.params.id, user: req.user._id });
   if (!booking) return res.status(404).json({ message: 'Booking not found' });
-  if (booking.status !== 'Completed') return res.status(400).json({ message: 'Only completed bookings can be reviewed' });
+  if (!['completed', 'Completed'].includes(booking.status)) return res.status(400).json({ message: 'Only completed bookings can be reviewed' });
 
   booking.review = { rating, comment };
   await booking.save();

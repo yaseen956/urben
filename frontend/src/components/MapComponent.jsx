@@ -44,9 +44,9 @@ export default function MapComponent({
     () =>
       route
         ? {
-            start: normalizePoint(route.start),
-            end: normalizePoint(route.end)
-          }
+          start: normalizePoint(route.start),
+          end: normalizePoint(route.end)
+        }
         : null,
     [route]
   );
@@ -69,11 +69,9 @@ export default function MapComponent({
 
     const mountMap = async () => {
       try {
-        const key = import.meta.env.VITE_MAPPLS_API_KEY;
-        console.log('MAPPLS KEY:', key);
         const sdk = await initializeMappls();
         if (!sdk) {
-          if (!cancelled) setError('Mappls key missing');
+          if (!cancelled) setError('Unable to load map. Please check your connection.');
           return;
         }
         if (cancelled || !containerRef.current) return;

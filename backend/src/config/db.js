@@ -7,6 +7,7 @@ export const connectDB = async () => {
     mongoose.connection.on('error', (error) => {
       console.error(`MongoDB runtime error: ${error.message}`);
     });
+    console.log(`📦 Database Name: ${conn.connection.name}`);
     mongoose.connection.on('disconnected', () => {
       console.warn('MongoDB disconnected. Retrying connection in 5 seconds...');
       setTimeout(() => {

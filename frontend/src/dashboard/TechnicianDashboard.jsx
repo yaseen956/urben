@@ -25,12 +25,17 @@ export default function TechnicianDashboard() {
   const lastLocationSentAt = useRef(0);
 
   const load = async () => {
-    const [jobsRes, earningsRes] = await Promise.all([
+    const [jobsRes, earningsRes, meRes] = await Promise.all([
       api.get('/technician/jobs'),
-      api.get('/technician/earnings', { params: { range: 'monthly' } })
+      api.get('/technician/earnings', { params: { range: 'monthly' } }),
+      api.get('/technician/me')
     ]);
     setJobs(jobsRes.data.bookings.map(normalizeJob));
     setEarnings(earningsRes.data);
+    // Sync latest server profile (isApproved, isAvailable, rating, etc.)
+    if (meRes.data?.technician) {
+      setAuth({ ...auth, profile: meRes.data.technician });
+    }
   };
 
   useEffect(() => {

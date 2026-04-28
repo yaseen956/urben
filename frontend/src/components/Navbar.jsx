@@ -28,9 +28,14 @@ export default function Navbar() {
             Services
           </NavLink>
           {auth?.type === 'user' && (
-            <NavLink to="/bookings" className={linkClass}>
-              My bookings
-            </NavLink>
+            <>
+              <NavLink to="/bookings" className={linkClass}>
+                My bookings
+              </NavLink>
+              <NavLink to="/profile" className={linkClass}>
+                Profile
+              </NavLink>
+            </>
           )}
           {auth?.type === 'technician' && (
             <NavLink to="/technician" className={linkClass}>

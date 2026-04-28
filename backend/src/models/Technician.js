@@ -9,7 +9,7 @@ const technicianSchema = new mongoose.Schema(
     password: { type: String, required: true, minlength: 6 },
     skills: [{ type: String, trim: true }],
     experience: { type: Number, default: 0 },
-    address: { type: String, required: true, trim: true },
+    address: { type: String, trim: true, default: '' },
     location: {
       type: { type: String, enum: ['Point'], default: 'Point' },
       coordinates: { type: [Number], required: true }

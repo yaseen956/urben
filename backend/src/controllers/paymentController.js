@@ -83,8 +83,9 @@ export const verifyPayment = async (req, res) => {
 
   const lat = Number(bookingPayload.lat);
   const lng = Number(bookingPayload.lng);
-  const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng);
-  if (!hasCoordinates) return res.status(400).json({ message: 'Valid latitude and longitude are required for dispatch' });
+  // Use provided coordinates; default to 0,0 if user entered address manually without geolocation
+  const safelat = Number.isFinite(lat) ? lat : 0;
+  const safelng = Number.isFinite(lng) ? lng : 0;
   const normalizedAddress = bookingPayload.address.trim();
 
   const booking = await Booking.create({
@@ -95,7 +96,7 @@ export const verifyPayment = async (req, res) => {
     scheduledDate: bookingPayload.scheduledDate,
     timeSlot: bookingPayload.timeSlot,
     address: normalizedAddress,
-    location: { type: 'Point', coordinates: [lng, lat] },
+    location: { type: 'Point', coordinates: [safelng, safelat] },
     paymentMethod: 'razorpay',
     paymentStatus: 'paid',
     paymentId: razorpay_payment_id,

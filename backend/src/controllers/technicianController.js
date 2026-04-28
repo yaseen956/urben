@@ -34,7 +34,7 @@ export const registerTechnician = async (req, res) => {
   const files = req.files || {};
   const hasCoordinates = Number.isFinite(Number(lat)) && Number.isFinite(Number(lng));
   const normalizedAddress = typeof address === 'string' ? address.trim() : typeof location === 'string' ? location.trim() : '';
-  if (!normalizedAddress) return res.status(400).json({ message: 'Invalid address' });
+  // if (!normalizedAddress) return res.status(400).json({ message: 'Invalid address' });
   if (!hasCoordinates) return res.status(400).json({ message: 'Valid latitude and longitude are required' });
   const normalizedSkills = typeof skills === 'string' ? skills.split(',').map((skill) => skill.trim()).filter(Boolean) : skills;
   if (!Array.isArray(normalizedSkills) || normalizedSkills.length === 0) {
@@ -183,9 +183,9 @@ export const updateProfile = async (req, res) => {
   if (Number.isFinite(lat) && Number.isFinite(lng)) {
     req.technician.location = { type: 'Point', coordinates: [lng, lat] };
   }
-  if (!req.technician.address || typeof req.technician.address !== 'string') {
-    return res.status(400).json({ message: 'Invalid address' });
-  }
+  // if (!req.technician.address || typeof req.technician.address !== 'string') {
+  //   return res.status(400).json({ message: 'Invalid address' });
+  // }
   if (!req.technician.skills?.length) {
     return res.status(400).json({ message: 'Select at least one skill' });
   }
@@ -298,9 +298,9 @@ export const nearbyTechnicians = async (req, res) => {
       location:
         coordinates.length === 2
           ? {
-              lat: coordinates[1],
-              lng: coordinates[0]
-            }
+            lat: coordinates[1],
+            lng: coordinates[0]
+          }
           : null,
       distanceKm: Number(((technician.distanceMeters || 0) / 1000).toFixed(1)),
       matchesSkill: serviceName ? matchingIds.has(String(technician._id)) : true

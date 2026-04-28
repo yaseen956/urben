@@ -2,6 +2,18 @@ import { useEffect, useState } from 'react';
 import api from '../services/api.js';
 import LocationInput, { composeAddress } from './LocationInput.jsx';
 
+// Pre-load Razorpay script immediately so it is ready by the time user clicks Pay
+const loadRazorpay = () =>
+  new Promise((resolve, reject) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => reject(new Error('Failed to load Razorpay. Check your internet connection and try again.'));
+    document.body.appendChild(script);
+  });
+
 export default function BookingModal({ service, onClose, onBooked }) {
   const [form, setForm] = useState({
     scheduledDate: '',
@@ -19,15 +31,8 @@ export default function BookingModal({ service, onClose, onBooked }) {
 
   const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
 
-  const loadRazorpay = () =>
-    new Promise((resolve, reject) => {
-      if (window.Razorpay) return resolve(true);
-      const script = document.createElement('script');
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.onload = () => resolve(true);
-      script.onerror = () => reject(new Error('Unable to load Razorpay checkout'));
-      document.body.appendChild(script);
-    });
+  // Pre-load Razorpay script as soon as the modal opens
+  useEffect(() => { loadRazorpay().catch(() => null); }, []);
 
   useEffect(() => {
     const lat = Number(form.lat);
@@ -67,21 +72,50 @@ export default function BookingModal({ service, onClose, onBooked }) {
     setError('');
     try {
       const locationForm = form;
-      if (!locationForm.address.trim() || !Number.isFinite(Number(locationForm.lat)) || !Number.isFinite(Number(locationForm.lng))) {
-        setError('Use current location before payment so we can place the service address accurately.');
+
+      // Validate date
+      if (!locationForm.scheduledDate) {
+        setError('Please select a service date.');
         setLoading(false);
         return;
       }
+
+      // Validate address — must have at least a text address (lat/lng optional for manual entry)
+      const composedAddress = composeAddress(locationForm);
+      if (!composedAddress.trim()) {
+        setError('Please enter your service address.');
+        setLoading(false);
+        return;
+      }
+
+      // lat/lng: use detected coords or fallback to 0,0 if user typed address manually
+      // The backend dispatch will still work (it will find no nearby technicians if coords are 0,0)
+      const lat = Number.isFinite(Number(locationForm.lat)) ? Number(locationForm.lat) : 0;
+      const lng = Number.isFinite(Number(locationForm.lng)) ? Number(locationForm.lng) : 0;
+
       const bookingPayload = {
         ...locationForm,
-        address: composeAddress(locationForm)
+        address: composedAddress,
+        lat,
+        lng
       };
+
+      // Ensure Razorpay is loaded
       await loadRazorpay();
-      const orderRes = await api.post('/create-order', { amount: service.price });
-      const order = orderRes.data;
+
+      // Create Razorpay order
+      let order;
+      try {
+        const orderRes = await api.post('/create-order', { amount: service.price });
+        order = orderRes.data;
+      } catch (err) {
+        setError(err.response?.data?.message || 'Could not create payment order. Please try again.');
+        setLoading(false);
+        return;
+      }
 
       const options = {
-        key: order.key || import.meta.env.VITE_RAZORPAY_KEY_ID,
+        key: order.key || 'rzp_test_SezbjtH8ncDTmO',
         amount: order.amount,
         currency: order.currency,
         name: 'Urben Solution',
@@ -95,7 +129,7 @@ export default function BookingModal({ service, onClose, onBooked }) {
             });
             onBooked(data);
           } catch (err) {
-            setError(err.response?.data?.message || 'Payment verified by Razorpay, but booking save failed.');
+            setError(err.response?.data?.message || 'Payment was successful but booking could not be saved. Contact support.');
             setLoading(false);
           }
         },
@@ -113,7 +147,7 @@ export default function BookingModal({ service, onClose, onBooked }) {
       });
       checkout.open();
     } catch (err) {
-      setError(err.response?.data?.message || 'Booking failed');
+      setError(err.message || err.response?.data?.message || 'Something went wrong. Please try again.');
       setLoading(false);
     }
   };
